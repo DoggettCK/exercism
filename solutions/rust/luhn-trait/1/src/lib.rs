@@ -1,0 +1,25 @@
+pub trait Luhn {
+    fn valid_luhn(&self) -> bool;
+}
+
+impl<T: ToString + ?Sized> Luhn for T {
+    fn valid_luhn(&self) -> bool {
+        self.to_string()
+            .chars()
+            .rev()
+            .filter(|c| !c.is_whitespace())
+            .try_fold((0, 0), |(len, sum), c| {
+                let mut d = c.to_digit(10)?;
+                if len % 2 == 1 {
+                    let doubled = d * 2;
+                    if doubled > 9 {
+                        d = doubled - 9;
+                    } else {
+                        d = doubled;
+                    };
+                }
+                Some((len + 1, sum + d))
+            })
+            .is_some_and(|(len, sum)| sum % 10 == 0 && len > 1)
+    }
+}
